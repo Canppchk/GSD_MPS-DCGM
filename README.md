@@ -49,12 +49,12 @@ A shared rolling window (10 seconds, 5 admissions per GPU node) keeps a burst of
 | `pkg/metrics/` | DCGM exporter scraper |
 | `pkg/common/` | list of nodes to exclude from scheduling |
 | `config/` | kustomize manifests (CRD, RBAC, webhook, manager) |
-| `nos/` | NVIDIA device plugin MPS config (GPU split into 4 × 4 GB slices, exposed as `nvidia.com/gpu-4gb`) and Helm values |
+| `nos/` | Nebuly OS (NOS) device plugin MPS config and Helm values |
 
 ### Requirements on the cluster
 
 - NVIDIA GPU Operator with the DCGM exporter running on every GPU node
-- NVIDIA device plugin configured for MPS sharing (see `nos/dp-mps.yaml`)
+- MPS enabled on every GPU node through Nebuly OS (NOS), with no per-pod GPU limits (see `nos/`)
 - cert-manager, for the webhook's TLS certificate
 
 ### Example workload
@@ -71,10 +71,9 @@ spec:
   - name: app
     image: nvidia/cuda:12.4.0-base-ubuntu22.04
     command: ["sleep", "infinity"]
-    resources:
-      limits:
-        nvidia.com/gpu-4gb: 1
 ```
+
+The pod does not declare a GPU slice or memory limit. MPS is deployed without per-pod limits, and the operator controls sharing afterwards through placement, scale-down and recovery.
 
 ## Getting Started
 
